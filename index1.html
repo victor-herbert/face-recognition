@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Face Recognition Demo</title>
+  <!-- Load face-api.js -->
+  <script defer src="https://cdn.jsdelivr.net/npm/face-api.js"></script>
+  <style>
+    body { text-align: center; font-family: Arial, sans-serif; }
+    video, canvas { border: 1px solid #ccc; margin-top: 10px; }
+  </style>
+</head>
+<body>
+  <h2>Face Recognition Demo</h2>
+  <p>Allow camera access when prompted.</p>
+
+  <video id="video" width="640" height="480" autoplay muted></video>
+  <canvas id="canvas" width="640" height="480"></canvas>
+
+  <script>
+    const video = document.getElementById("video");
+    const canvas = document.getElementById("canvas");
+    const context = canvas.getContext("2d");
+
+    async function startVideo() {
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ video: true });
+        video.srcObject = stream;
+      } catch (err) {
+        alert("Camera access denied: " + err.message);
+      }
+    }
+
+    async function runFaceRecognition() {
+      // Load models from CDN
+      await faceapi.nets.tinyFaceDetector.loadFromUri("https://cdn.jsdelivr.net/npm/face-api.js/weights");
+      
+      video.addEventListener("play", () => {
+        setInterval(async () => {
+          // Detect faces
+          const detections = await faceapi.detectAllFaces(video, new faceapi.TinyFaceDetectorOptions());
+
+          // Clear old drawings
+          context.clearRect(0, 0, canvas.width, canvas.height);
+
+          // Draw boxes
+          faceapi.draw.drawDetections(canvas, detections);
+        }, 200);
+      });
+    }
+
+    startVideo();
+    runFaceRecognition();
+  </script>
+</body>
+</html>
